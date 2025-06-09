@@ -1,5 +1,6 @@
 from fastapi import APIRouter
 from app.bookings.dao import BookingDAO
+from app.bookings.shemas import SBooking
 
 router = APIRouter(
     prefix='/bookings',
@@ -8,6 +9,6 @@ router = APIRouter(
 
 
 @router.get('')
-async def get_bookings():
-    result = await BookingDAO.find_one_or_none(room_id=1)
+async def get_bookings() -> list[SBooking]:
+    result = await BookingDAO.find_all()
     return result

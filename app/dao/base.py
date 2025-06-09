@@ -28,4 +28,4 @@ class BaseDAO:
         async with async_session_maker() as session:
             query = select(cls.model).filter_by(**filer_by)
             result = await session.execute(query)
-            return result.mappings().all()
+            return result.scalars().all()
