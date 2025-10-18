@@ -27,26 +27,3 @@ class SHotelsSearchArgs:
         self.date_to = date_to
         self.stars = stars
         self.has_spa = has_spa
-
-
-class SBooking(BaseModel):
-    room_id: int
-    date_to: date
-    date_from: date
-
-
-class SHotels(BaseModel):
-    adress: str
-    name: str
-    stars: int
-
-
-@app.get('/hotels')
-def get_hotel(search_args: SHotelsSearchArgs = Depends()):
-
-    return search_args
-
-
-@app.post('/bookings')
-def add_booking(booking: SBooking):
-    pass
