@@ -1,4 +1,4 @@
-from sqlalchemy import insert, select
+from sqlalchemy import insert, select, delete, update
 from app.database import async_session_maker
 
 
@@ -34,5 +34,24 @@ class BaseDAO:
     async def add(cls, **data):
         async with async_session_maker() as session:
             query = insert(cls.model).values(**data)
+            await session.execute(query)
+            await session.commit()
+
+    @classmethod
+    async def delete_where(cls, **filters):
+        async with async_session_maker() as session:
+            query = delete(cls.model).filter_by(**filters)
+            await session.execute(query)
+            await session.commit()
+
+    @classmethod
+    async def update_by_id(cls, id, **data):
+        if cls.model is None:
+            raise NotImplementedError()
+        if not data:
+            raise ValueError()
+        async with async_session_maker() as session:
+            query = (update(cls.model).where(cls.model.id == id).values(
+                **data).execution_options(synchronize_session="fetch"))
             await session.execute(query)
             await session.commit()

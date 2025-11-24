@@ -5,7 +5,9 @@ from app.bookings.shemas import SBooking
 from datetime import date
 from app.database import async_session_maker, engine
 from app.bookings.models import Bookings
-from app.hotels.models import Hotels, Rooms
+from app.hotels.models import Hotels
+from app.hotels.rooms.models import Rooms
+from fastapi import HTTPException, status
 
 
 class BookingDAO(BaseDAO):
@@ -46,9 +48,8 @@ class BookingDAO(BaseDAO):
 
             get_rooms_left = select(
                 (Rooms.quantity - func.count(booked_rooms.c.room_id)).label('rooms_left')
-            ).select_from(Rooms).join(booked_rooms, booked_rooms.c.room_id == Rooms.id
-                                      ).where(Rooms.id == room_id
-                                              ).group_by(Rooms.quantity, booked_rooms.c.room_id)
+            ).select_from(Rooms).join(booked_rooms, booked_rooms.c.room_id == Rooms.id, isouter=True).where(Rooms.id == room_id
+                                                                                                            ).group_by(Rooms.quantity, booked_rooms.c.room_id)
             print(get_rooms_left.compile(
                 engine, compile_kwargs=({'literal_binds': True})))
 
