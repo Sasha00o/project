@@ -15,7 +15,7 @@ class RoomDAO(BaseDAO):
         qty = data.get('quantity', 1)
         async with async_session_maker() as session:
             query = update(Hotels).where(Hotels.id == hotel_id).values(
-                quantity=Hotels.rooms_quantity+qty)
+                rooms_quantity=Hotels.rooms_quantity + qty)
             await session.execute(query)
             await session.commit()
 
@@ -31,7 +31,7 @@ class RoomDAO(BaseDAO):
             query3 = delete(cls.model).where(cls.model.id == room_id)
             await session.execute(query3)
             query4 = update(Hotels).where(Hotels.id == hotel_id).values(
-                quantity=Hotels.rooms_quantity-qty)
+                rooms_quantity=Hotels.rooms_quantity - qty)
             await session.execute(query4)
             await session.commit()
 

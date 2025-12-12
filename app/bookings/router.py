@@ -26,7 +26,7 @@ async def add_booking(
     booking = await BookingDAO.add_booking(user.id, room_id, date_from, date_to)
     if not booking:
         raise RoomCannotBeBooked
-    return await BookingDAO.add_booking(user.id, room_id, date_from, date_to)
+    return booking
 
 
 @router.delete('/{booking_id}', status_code=204, summary='Удаление бронирования пользователя')

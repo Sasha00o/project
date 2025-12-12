@@ -18,6 +18,31 @@ async def get_hotels(
     return hotels
 
 
+@router.get('/search', summary='Поиск отелей с количеством свободных комнат')
+async def search_hotels_with_available_rooms(
+    search: str | None = Query(
+        None, description="Поиск по названию или месту"),
+    date_from: date = Query(..., description="Дата заезда"),
+    date_to: date = Query(..., description="Дата выезда")
+):
+    """
+    Поиск отелей по названию или месту с указанием количества свободных комнат на указанные даты.
+    Возвращает список отелей с полем available_rooms - количество свободных комнат.
+    """
+    if date_from >= date_to:
+        raise HTTPException(
+            status_code=400,
+            detail="Дата выезда должна быть позже даты заезда"
+        )
+
+    hotels = await HotelDAO.find_hotels_with_available_rooms(
+        search=search,
+        date_from=date_from,
+        date_to=date_to
+    )
+    return hotels
+
+
 async def get_rooms_left(room_id: int, date_from: date, date_to: date) -> int:
     async with async_session_maker() as session:
         query = select(func.count(Bookings.id)).where(
@@ -37,37 +62,6 @@ async def get_rooms_left(room_id: int, date_from: date, date_to: date) -> int:
         result_total = await session.execute(query_total)
         total = result_total.scalar() or 0
         return max(total - booked, 0)
-
-
-@router.get("/{hotel_id}/rooms", summary="Список номеров отеля по фильтру")
-async def get_rooms(
-    hotel_id: int = Path(..., description="ID отеля"),
-    date_from: date = Query(..., description="Дата заезда"),
-    date_to: date = Query(..., description="Дата выезда")
-):
-    rooms = await RoomDAO.get_rooms(hotel_id)
-    if not rooms:
-        raise HTTPException(
-            status_code=404, detail="No rooms found for this hotel")
-
-    total_days = (date_to - date_from).days
-    result = []
-    for room in rooms:
-        total_cost = room.price * total_days
-        rooms_left = room.quantity
-        result.append({
-            "id": room.id,
-            "hotel_id": room.hotel_id,
-            "name": room.name,
-            "description": room.description,
-            "services": room.services,
-            "price": room.price,
-            "quantity": room.quantity,
-            "image_id": room.image_id,
-            "total_cost": total_cost,
-            "rooms_left": rooms_left
-        })
-    return result
 
 
 @router.get('/id/{hotel_id}', summary='Получение одного отеля по ID')
