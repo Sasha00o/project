@@ -1,50 +1,33 @@
-from contextlib import asynccontextmanager
-from typing import AsyncIterator
 from fastapi import FastAPI, Query, Depends
-from fastapi.middleware.cors import CORSMiddleware
 from app.bookings.router import router as router_bookings
 from app.users.router import router as router_users
 from app.hotels.router import router as router_hotels
 from app.hotels.rooms.router import router as router_rooms
-from app.pages.router import router as router_pages
-from app.images.router import router as router_images
-from fastapi.staticfiles import StaticFiles
+import requests
+from typing import Optional
+from datetime import date
+from pydantic import BaseModel
 
-# Redis
-from fastapi_cache import FastAPICache
-from fastapi_cache.backends.redis import RedisBackend
-from fastapi_cache.decorator import cache
-
-from redis import asyncio as aioredis
 
 app = FastAPI()
 
-app.mount('/static', StaticFiles(directory='app/static'), name='static')
-
-app.include_router(router_images)
 app.include_router(router_users)
-app.include_router(router_pages)
 app.include_router(router_bookings)
 app.include_router(router_hotels)
 app.include_router(router_rooms)
 
-origins = [
-    "http://localhost:3000",
-]
 
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=origins,
-    allow_credentials=True,
-    allow_methods=["GET", "POST", "PUT", "DELETE", "OPTIONS", 'PATCH'],
-    allow_headers=["Content-Type",
-                   "Set-Cookie", 'Access-Control-Allow-Headers',
-                   'Access-Control-Allow-Origin', 'Authorization'],
-)
-
-
-@asynccontextmanager
-async def lifespan(_: FastAPI) -> AsyncIterator[None]:
-    redis = aioredis.from_url("redis://localhost")
-    FastAPICache.init(RedisBackend(redis), prefix="fastapi-cache")
-    yield
+class SHotelsSearchArgs:
+    def __init__(
+        self,
+        date_from: date,
+        date_to: date,
+        location: str,
+        stars: Optional[int] = Query(None, ge=1, le=5),
+        has_spa: Optional[bool] = None
+    ):
+        self.location = location
+        self.date_from = date_from
+        self.date_to = date_to
+        self.stars = stars
+        self.has_spa = has_spa
