@@ -1,12 +1,12 @@
+import asyncio
+from typing import List
 from fastapi import APIRouter, Query, Path, HTTPException
 from app.hotels.dao import HotelDAO
-from app.hotels.models import Hotels
-from app.hotels.rooms.dao import RoomDAO
-from app.bookings.models import Bookings
-from app.hotels.rooms.models import Rooms
-from app.database import async_session_maker
 from datetime import date
-from sqlalchemy import select, and_, or_, func
+from fastapi_cache.decorator import cache
+from pydantic import parse_obj_as
+from app.hotels.schemas import HotelInfo
+
 
 router = APIRouter(prefix="/hotels", tags=['Отели'])
 
@@ -19,16 +19,14 @@ async def get_hotels(
 
 
 @router.get('/search', summary='Поиск отелей с количеством свободных комнат')
+@cache(expire=120)
 async def search_hotels_with_available_rooms(
     search: str | None = Query(
         None, description="Поиск по названию или месту"),
     date_from: date = Query(..., description="Дата заезда"),
     date_to: date = Query(..., description="Дата выезда")
 ):
-    """
-    Поиск отелей по названию или месту с указанием количества свободных комнат на указанные даты.
-    Возвращает список отелей с полем available_rooms - количество свободных комнат.
-    """
+    await asyncio.sleep(3)
     if date_from >= date_to:
         raise HTTPException(
             status_code=400,
@@ -40,28 +38,8 @@ async def search_hotels_with_available_rooms(
         date_from=date_from,
         date_to=date_to
     )
-    return hotels
-
-
-async def get_rooms_left(room_id: int, date_from: date, date_to: date) -> int:
-    async with async_session_maker() as session:
-        query = select(func.count(Bookings.id)).where(
-            and_(
-                Bookings.room_id == room_id,
-                or_(
-                    and_(Bookings.date_from >= date_from,
-                         Bookings.date_from < date_to),
-                    and_(Bookings.date_from <= date_from,
-                         Bookings.date_to > date_from)
-                )
-            )
-        )
-        result = await session.execute(query)
-        booked = result.scalar() or 0
-        query_total = select(Rooms.quantity).where(Rooms.id == room_id)
-        result_total = await session.execute(query_total)
-        total = result_total.scalar() or 0
-        return max(total - booked, 0)
+    hotels_json = parse_obj_as(List[HotelInfo], hotels)
+    return hotels_json
 
 
 @router.get('/id/{hotel_id}', summary='Получение одного отеля по ID')

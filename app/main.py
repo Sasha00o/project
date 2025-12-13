@@ -17,7 +17,16 @@ from fastapi_cache.decorator import cache
 
 from redis import asyncio as aioredis
 
-app = FastAPI()
+
+@asynccontextmanager
+async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+    redis = aioredis.from_url("redis://localhost")
+    FastAPICache.init(RedisBackend(redis), prefix="fastapi-cache")
+    yield
+    await redis.close()
+
+
+app = FastAPI(lifespan=lifespan)
 
 app.mount('/static', StaticFiles(directory='app/static'), name='static')
 
@@ -41,10 +50,3 @@ app.add_middleware(
                    "Set-Cookie", 'Access-Control-Allow-Headers',
                    'Access-Control-Allow-Origin', 'Authorization'],
 )
-
-
-@asynccontextmanager
-async def lifespan(_: FastAPI) -> AsyncIterator[None]:
-    redis = aioredis.from_url("redis://localhost")
-    FastAPICache.init(RedisBackend(redis), prefix="fastapi-cache")
-    yield
