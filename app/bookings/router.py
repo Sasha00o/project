@@ -1,12 +1,14 @@
 from datetime import date
 from fastapi import APIRouter, Depends, Request
+from pydantic import parse_obj_as
 from app.bookings.dao import BookingDAO
 from app.bookings.shemas import SBooking
+from app.tasks.tasks import sent_booking_confirmation_email
 from app.users.dependencies import get_current_user
 from app.users.models import Users
 from app.exceptions import RoomCannotBeBooked
 from fastapi import HTTPException
-
+from app.bookings.shemas import SBooking
 router = APIRouter(
     prefix='/bookings',
     tags=["Бронирования"],
@@ -24,9 +26,11 @@ async def add_booking(
     user: Users = Depends(get_current_user)
 ):
     booking = await BookingDAO.add_booking(user.id, room_id, date_from, date_to)
+    booking_dict = parse_obj_as(SBooking, booking).dict()
     if not booking:
         raise RoomCannotBeBooked
-    return booking
+    sent_booking_confirmation_email.delay(booking_dict, user.email)
+    return booking_dict
 
 
 @router.delete('/{booking_id}', status_code=204, summary='Удаление бронирования пользователя')

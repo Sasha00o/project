@@ -11,8 +11,16 @@ class Settings(BaseSettings):
     DB_PASS: str
     DB_NAME: str
 
+    REDIS_PORT: int
+    REDIS_HOST: str
+
     SECRET_KEY: str
     ALGORITHM: str
+
+    SMTP_HOST: str
+    SMTP_PORT: int
+    SMTP_USER: str
+    SMTP_PASS: str
 
     @computed_field
     @property

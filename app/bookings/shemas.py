@@ -1,3 +1,4 @@
+from typing import Optional
 from pydantic import BaseModel
 from datetime import date
 
@@ -14,3 +15,13 @@ class SBooking(BaseModel):
 
     class Config:
         from_attributes = True
+
+
+class SBookingInfo(SBooking):
+    image_id: int
+    name: str
+    description: Optional[str]
+    services: list[str]
+
+    class Config:
+        orm_mode = True
