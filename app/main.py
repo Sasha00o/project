@@ -2,6 +2,7 @@ from contextlib import asynccontextmanager
 from typing import AsyncIterator
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from app.admin.views import BookingsAdmin, UsersAdmin, RoomsAdmin, HotelsAdmin
 from app.bookings.router import router as router_bookings
 from app.users.router import router as router_users
 from app.hotels.router import router as router_hotels
@@ -10,12 +11,18 @@ from app.pages.router import router as router_pages
 from app.images.router import router as router_images
 from fastapi.staticfiles import StaticFiles
 from app.config import settings
+from app.users.models import Users
+from app.database import engine
 # Redis
 from fastapi_cache import FastAPICache
 from fastapi_cache.backends.redis import RedisBackend
 from fastapi_cache.decorator import cache
 
 from redis import asyncio as aioredis
+
+# SQLAdmin
+from sqladmin import Admin
+from app.admin.auth import authentication_backend
 
 
 @asynccontextmanager
@@ -51,3 +58,11 @@ app.add_middleware(
                    "Set-Cookie", 'Access-Control-Allow-Headers',
                    'Access-Control-Allow-Origin', 'Authorization'],
 )
+
+admin = Admin(app, engine, authentication_backend=authentication_backend)
+
+
+admin.add_view(UsersAdmin)
+admin.add_view(BookingsAdmin)
+admin.add_view(RoomsAdmin)
+admin.add_view(HotelsAdmin)

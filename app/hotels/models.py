@@ -1,6 +1,6 @@
 from sqlalchemy import JSON, Column, ForeignKey, Integer, String
 from app.database import Base
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 
 class Hotels(Base):
@@ -12,3 +12,8 @@ class Hotels(Base):
     services: Mapped[dict] = mapped_column(JSON, nullable=False)
     rooms_quantity: Mapped[int] = mapped_column(nullable=False)
     image_id: Mapped[int]
+
+    rooms: Mapped['Rooms'] = relationship(back_populates='hotel')
+
+    def __str__(self) -> str:
+        return f"Отель #{self.name} {self.location[:30]}"

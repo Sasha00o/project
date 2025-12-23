@@ -2,6 +2,7 @@ from sqlalchemy import JSON, Column, Computed, Date, ForeignKey, Integer, String
 from app.database import Base
 from sqlalchemy.orm import Mapped, mapped_column
 from datetime import date
+from sqlalchemy.orm import relationship
 
 
 class Bookings(Base):
@@ -16,3 +17,9 @@ class Bookings(Base):
     total_cost: Mapped[int] = mapped_column(
         Computed('(date_to - date_from) * price'))
     total_days: Mapped[int] = mapped_column(Computed('(date_to - date_from)'))
+
+    user: Mapped['Users'] = relationship(back_populates='bookings')
+    room: Mapped['Rooms'] = relationship(back_populates='bookings')
+
+    def __str__(self) -> str:
+        return f"Bookings #{self.id}"
