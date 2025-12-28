@@ -4,18 +4,11 @@ from fastapi import APIRouter, Query, Path, HTTPException
 from app.hotels.dao import HotelDAO
 from datetime import date
 from fastapi_cache.decorator import cache
-from pydantic import parse_obj_as
+from pydantic import TypeAdapter, parse_obj_as
 from app.hotels.schemas import HotelInfo
-
+from app.exceptions import CheckinCheckoutDateRangeExceeds30DaysError, CheckoutDateBeforeCheckinDateError
 
 router = APIRouter(prefix="/hotels", tags=['Отели'])
-
-
-@router.get('')
-async def get_hotels(
-        search: str | None = Query(None)):
-    hotels = await HotelDAO.find_hotels(search=search)
-    return hotels
 
 
 @router.get('/search', summary='Поиск отелей с количеством свободных комнат')
@@ -26,19 +19,19 @@ async def search_hotels_with_available_rooms(
     date_from: date = Query(..., description="Дата заезда"),
     date_to: date = Query(..., description="Дата выезда")
 ):
-    await asyncio.sleep(3)
     if date_from >= date_to:
-        raise HTTPException(
-            status_code=400,
-            detail="Дата выезда должна быть позже даты заезда"
-        )
+        raise CheckoutDateBeforeCheckinDateError
+
+    if (date_to - date_from).days > 30:
+        raise CheckinCheckoutDateRangeExceeds30DaysError
 
     hotels = await HotelDAO.find_hotels_with_available_rooms(
         search=search,
         date_from=date_from,
         date_to=date_to
     )
-    hotels_json = parse_obj_as(List[HotelInfo], hotels)
+    hotels_json = TypeAdapter(
+        List[HotelInfo]).validate_python(hotels)
     return hotels_json
 
 

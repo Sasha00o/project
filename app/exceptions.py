@@ -54,3 +54,9 @@ UserIsNotPresentException = HTTPException(
     status_code=status.HTTP_401_UNAUTHORIZED)
 RoomCannotBeBooked = HTTPException(status_code=status.HTTP_409_CONFLICT,
                                    detail="Не осталось свободных номеров")
+
+CheckoutDateBeforeCheckinDateError = HTTPException(
+    status_code=status.HTTP_400_BAD_REQUEST, detail="Дата выезда должна быть позже даты заезда")
+
+CheckinCheckoutDateRangeExceeds30DaysError = HTTPException(
+    status_code=status.HTTP_400_BAD_REQUEST, detail='Разница между датой заезда и выезда должна быть не больше 30 дней.')

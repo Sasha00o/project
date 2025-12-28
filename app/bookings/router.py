@@ -1,6 +1,6 @@
 from datetime import date
 from fastapi import APIRouter, Depends, Request
-from pydantic import parse_obj_as
+from pydantic import TypeAdapter, parse_obj_as
 from app.bookings.dao import BookingDAO
 from app.bookings.shemas import SBooking
 from app.tasks.tasks import sent_booking_confirmation_email
@@ -26,9 +26,9 @@ async def add_booking(
     user: Users = Depends(get_current_user)
 ):
     booking = await BookingDAO.add_booking(user.id, room_id, date_from, date_to)
-    booking_dict = parse_obj_as(SBooking, booking).dict()
     if not booking:
         raise RoomCannotBeBooked
+    booking_dict = TypeAdapter(SBooking).validate_python(booking).model_dump()
     sent_booking_confirmation_email.delay(booking_dict, user.email)
     return booking_dict
 
@@ -45,4 +45,4 @@ async def delete_booking(
         raise HTTPException(
             status_code=403, detail='Forbidden: cannot delete this booking')
     await BookingDAO.delete_where(id=booking_id)
-    return None
+    return {'ok': True}

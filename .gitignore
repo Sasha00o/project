@@ -1,2 +1,30 @@
+# Виртуальное окружение
 venv/
+env/
+.venv/
+
+# Байт-код Python
 __pycache__/
+*.py[cod]
+*$py.class
+
+# Расширения Python
+*.so
+*.egg
+*.egg-info/
+dist/
+build/
+.eggs/
+
+# Логи
+*.log
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Системные
+.DS_Store
+Thumbs.db

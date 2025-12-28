@@ -1,4 +1,4 @@
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict
 
 
 class HotelInfo(BaseModel):
@@ -8,3 +8,7 @@ class HotelInfo(BaseModel):
     available_rooms: int
     services: dict
     rooms_quantity: int
+
+    model_config = ConfigDict(
+        from_attributes=True
+    )
