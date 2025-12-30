@@ -1,9 +1,9 @@
-from fastapi import APIRouter, Depends, Request, Query
-from fastapi.templating import Jinja2Templates
 from datetime import date
 
-from app.hotels.dao import HotelDAO
+from fastapi import APIRouter, Depends, Query, Request
+from fastapi.templating import Jinja2Templates
 
+from app.hotels.dao import HotelDAO
 
 router = APIRouter(prefix='/pages', tags=['Frontend'])
 templates = Jinja2Templates(directory='app/templates')

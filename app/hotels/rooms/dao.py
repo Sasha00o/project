@@ -1,8 +1,9 @@
+from sqlalchemy import delete, select, update
+
 from app.dao.base import BaseDAO
-from app.hotels.rooms.models import Rooms
 from app.database import async_session_maker
-from sqlalchemy import update, select, delete
 from app.hotels.models import Hotels
+from app.hotels.rooms.models import Rooms
 
 
 class RoomDAO(BaseDAO):

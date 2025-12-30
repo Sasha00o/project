@@ -1,8 +1,15 @@
 from datetime import datetime
+
 from fastapi import Depends, Request, status
 from jose import JWTError, jwt
+
 from app.config import settings
-from app.exceptions import IncorrectTokenFormatException, TokenAbsendException, TokenExpiredException, UserIsNotPresentException
+from app.exceptions import (
+    IncorrectTokenFormatException,
+    TokenAbsendException,
+    TokenExpiredException,
+    UserIsNotPresentException,
+)
 from app.users.dao import UsersDAO
 from app.users.models import Users
 

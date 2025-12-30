@@ -1,6 +1,7 @@
 from typing import Literal
-from pydantic_settings import BaseSettings, SettingsConfigDict
+
 from pydantic import computed_field
+from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Settings(BaseSettings):
@@ -24,6 +25,7 @@ class Settings(BaseSettings):
     SMTP_PASS: str
 
     MODE: Literal['DEV', 'TEST', 'PROD']
+    LOG_LEVEL: Literal['DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL']
 
     TEST_DB_HOST: str
     TEST_DB_PORT: int

@@ -1,8 +1,9 @@
-from sqlalchemy import JSON, Column, Computed, Date, ForeignKey, Integer, String
-from app.database import Base
-from sqlalchemy.orm import Mapped, mapped_column
 from datetime import date
-from sqlalchemy.orm import relationship
+
+from sqlalchemy import JSON, Column, Computed, Date, ForeignKey, Integer, String
+from sqlalchemy.orm import Mapped, mapped_column, relationship
+
+from app.database import Base
 
 
 class Bookings(Base):

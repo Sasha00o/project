@@ -1,14 +1,15 @@
 from datetime import date
-from fastapi import APIRouter, Depends, Request
+
+from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import TypeAdapter, parse_obj_as
+
 from app.bookings.dao import BookingDAO
 from app.bookings.shemas import SBooking
+from app.exceptions import RoomCannotBeBooked
 from app.tasks.tasks import sent_booking_confirmation_email
 from app.users.dependencies import get_current_user
 from app.users.models import Users
-from app.exceptions import RoomCannotBeBooked
-from fastapi import HTTPException
-from app.bookings.shemas import SBooking
+
 router = APIRouter(
     prefix='/bookings',
     tags=["Бронирования"],

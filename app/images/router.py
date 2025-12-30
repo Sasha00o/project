@@ -1,8 +1,8 @@
-from fastapi import UploadFile
-from fastapi import APIRouter
 import shutil
-from app.tasks.tasks import procces_pic
 
+from fastapi import APIRouter, UploadFile
+
+from app.tasks.tasks import procces_pic
 
 router = APIRouter(prefix='/images', tags=['Загрузка картинок'])
 

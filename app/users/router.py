@@ -1,6 +1,9 @@
 from fastapi import APIRouter, Depends, Response
 
-from app.exceptions import IncorrectEmailOrPasswordException, UsersAlreadyExistsException
+from app.exceptions import (
+    IncorrectEmailOrPasswordException,
+    UsersAlreadyExistsException,
+)
 from app.users.auth import authenticate_user, create_access_token, get_password_hash
 from app.users.dao import UsersDAO
 from app.users.dependencies import get_current_user
@@ -42,9 +45,3 @@ async def logout_users(response: Response):
 async def get_users_me(current_user: Users = Depends(
         get_current_user)):
     return current_user
-
-
-# @router.get('/all')
-# async def get_users_all(current_user: Users = Depends(
-#         get_current_admin_user)):
-#     return await UsersDAO.find_all()

@@ -1,28 +1,28 @@
 from contextlib import asynccontextmanager
 from typing import AsyncIterator
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from app.admin.views import BookingsAdmin, UsersAdmin, RoomsAdmin, HotelsAdmin
-from app.bookings.router import router as router_bookings
-from app.users.router import router as router_users
-from app.hotels.router import router as router_hotels
-from app.hotels.rooms.router import router as router_rooms
-from app.pages.router import router as router_pages
-from app.images.router import router as router_images
 from fastapi.staticfiles import StaticFiles
-from app.config import settings
-from app.users.models import Users
-from app.database import engine
+
 # Redis
 from fastapi_cache import FastAPICache
 from fastapi_cache.backends.redis import RedisBackend
-from fastapi_cache.decorator import cache
-
 from redis import asyncio as aioredis
 
 # SQLAdmin
 from sqladmin import Admin
+
 from app.admin.auth import authentication_backend
+from app.admin.views import BookingsAdmin, HotelsAdmin, RoomsAdmin, UsersAdmin
+from app.bookings.router import router as router_bookings
+from app.config import settings
+from app.database import engine
+from app.hotels.rooms.router import router as router_rooms
+from app.hotels.router import router as router_hotels
+from app.images.router import router as router_images
+from app.pages.router import router as router_pages
+from app.users.router import router as router_users
 
 
 @asynccontextmanager

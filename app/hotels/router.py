@@ -1,12 +1,17 @@
 import asyncio
-from typing import List
-from fastapi import APIRouter, Query, Path, HTTPException
-from app.hotels.dao import HotelDAO
 from datetime import date
+from typing import List
+
+from fastapi import APIRouter, HTTPException, Path, Query
 from fastapi_cache.decorator import cache
 from pydantic import TypeAdapter, parse_obj_as
+
+from app.exceptions import (
+    CheckinCheckoutDateRangeExceeds30DaysError,
+    CheckoutDateBeforeCheckinDateError,
+)
+from app.hotels.dao import HotelDAO
 from app.hotels.schemas import HotelInfo
-from app.exceptions import CheckinCheckoutDateRangeExceeds30DaysError, CheckoutDateBeforeCheckinDateError
 
 router = APIRouter(prefix="/hotels", tags=['Отели'])
 

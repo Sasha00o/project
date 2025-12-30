@@ -1,7 +1,8 @@
+from unittest.mock import patch
+
+import pytest
 from fastapi import HTTPException
 from httpx import AsyncClient
-import pytest
-from unittest.mock import patch
 
 from app.bookings.dao import BookingDAO
 

@@ -1,24 +1,22 @@
 import asyncio
-from datetime import date, datetime
 import json
-import pytest_asyncio
+from datetime import date, datetime
+
 import pytest
-from sqlalchemy import insert
-from app.database import Base, async_session_maker, engine
-from app.config import settings
-from app.main import app as fastapi_app
-
-from app.bookings.models import Bookings
-from app.hotels.models import Hotels
-from app.hotels.rooms.models import Rooms
-from app.users.models import Users
-
+import pytest_asyncio
 from fastapi.testclient import TestClient
-from httpx import AsyncClient, ASGITransport
-
-
 from fastapi_cache import FastAPICache
 from fastapi_cache.backends.inmemory import InMemoryBackend
+from httpx import ASGITransport, AsyncClient
+from sqlalchemy import insert
+
+from app.bookings.models import Bookings
+from app.config import settings
+from app.database import Base, async_session_maker, engine
+from app.hotels.models import Hotels
+from app.hotels.rooms.models import Rooms
+from app.main import app as fastapi_app
+from app.users.models import Users
 
 FastAPICache.init(InMemoryBackend(), prefix="fastapi-cache")
 

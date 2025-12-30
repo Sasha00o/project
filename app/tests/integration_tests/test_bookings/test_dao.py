@@ -1,6 +1,8 @@
-from app.bookings.dao import BookingDAO
-import pytest
 from datetime import datetime
+
+import pytest
+
+from app.bookings.dao import BookingDAO
 
 
 async def test_add_and_get_booking():
