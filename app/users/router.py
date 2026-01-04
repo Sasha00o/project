@@ -1,4 +1,5 @@
 from fastapi import APIRouter, Depends, Response
+from fastapi_versioning import version
 
 from app.exceptions import (
     IncorrectEmailOrPasswordException,
@@ -11,12 +12,13 @@ from app.users.models import Users
 from app.users.schemas import SUserAuth
 
 router = APIRouter(
-    prefix='/auth',
+    prefix='',
     tags=['Auth & Пользователи'],
 )
 
 
-@router.post('/register')
+@router.post('/auth/register')
+@version(1)
 async def register_users(user_data: SUserAuth):
     existing_user = await UsersDAO.find_one_or_none(email=user_data.email)
     if existing_user:
@@ -25,7 +27,8 @@ async def register_users(user_data: SUserAuth):
     await UsersDAO.add(email=user_data.email, hashed_password=hashed_password)
 
 
-@router.post('/login')
+@router.post('/auth/login')
+@version(1)
 async def login_users(response: Response, user_data: SUserAuth):
     user = await authenticate_user(user_data.email, user_data.password)
     if not user:
@@ -35,13 +38,15 @@ async def login_users(response: Response, user_data: SUserAuth):
     return access_token
 
 
-@router.post('/logout')
+@router.post('/auth/logout')
+@version(1)
 async def logout_users(response: Response):
     response.delete_cookie('booking_access_token')
     return {'ok': True}
 
 
-@router.get('/me')
+@router.get('/users/me')
+@version(1)
 async def get_users_me(current_user: Users = Depends(
         get_current_user)):
     return current_user

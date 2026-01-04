@@ -59,3 +59,10 @@ CheckoutDateBeforeCheckinDateError = HTTPException(
 
 CheckinCheckoutDateRangeExceeds30DaysError = HTTPException(
     status_code=status.HTTP_400_BAD_REQUEST, detail='Разница между датой заезда и выезда должна быть не больше 30 дней.')
+
+CannotAddDataToDatabase = HTTPException(
+    status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="Не удалось добавить запись"
+)
+
+CannotProcessCSV = HTTPException(
+    status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="Не удалось обработать CSV файл")
