@@ -25,7 +25,7 @@ class Settings(BaseSettings):
     SMTP_PASS: str
 
     MODE: Literal['DEV', 'TEST', 'PROD']
-    LOG_LEVEL: Literal['DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL']
+    LOG_LEVEL: Literal['DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL=']
 
     TEST_DB_HOST: str
     TEST_DB_PORT: int
