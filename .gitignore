@@ -1,14 +1,14 @@
 # Виртуальное окружение
 venv/
-env/
-.venv/
+.env
+.env-non-dev
 
-# Байт-код Python
+
+
 __pycache__/
 *.py[cod]
 *$py.class
 
-# Расширения Python
 *.so
 *.egg
 *.egg-info/
@@ -16,10 +16,8 @@ dist/
 build/
 .eggs/
 
-# Логи
 *.log
 
-# IDE
 .idea/
 .vscode/
 *.swp
